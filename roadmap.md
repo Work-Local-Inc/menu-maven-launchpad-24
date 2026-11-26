@@ -1,0 +1,1 @@
+- [x] Explain missing admin submissions (staff sign-in added via GitHub)

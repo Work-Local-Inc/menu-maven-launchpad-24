@@ -1,3 +1,5 @@
 - Public onboarding always creates a new submission. Never expose name-based lookup or overwrite to visitors. Only approved staff can reconcile duplicates or edit records; blank staff fields preserve old values and child lists are replaced only when provided.
 - FAQs live in restaurant_faqs, not comments.
 - Keep every public form field optional. Staff authentication is separate.
+- Staff edits save only through `save_restaurant_submission` — it snapshots a revision and applies fields/lists in one transaction (absent key = unchanged, null/[] = removed).
+- Admin view, JSON export and email read the shared submission bundle, which also merges legacy FAQs stored in comments — keeps all outputs identical.
