@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -744,6 +744,10 @@ export type Database = {
       }
     }
     Functions: {
+      claim_onboarding_notification: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
       generate_slug: { Args: { input_text: string }; Returns: string }
       get_automation_logs: {
         Args: never
@@ -756,10 +760,19 @@ export type Database = {
           success: boolean
         }[]
       }
+      is_onboarding_staff: { Args: never; Returns: boolean }
       restaurant_submission_bundle: { Args: { p_id: string }; Returns: Json }
       save_restaurant_submission: {
         Args: { p_fields: Json; p_id: string; p_lists: Json; p_source?: string }
         Returns: string
+      }
+      submit_restaurant_application: {
+        Args: { p_fields?: Json; p_lists?: Json }
+        Returns: Json
+      }
+      take_onboarding_login_slot: {
+        Args: { p_email: string }
+        Returns: boolean
       }
     }
     Enums: {
