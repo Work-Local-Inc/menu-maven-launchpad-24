@@ -1,7 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.55.0';
 
 // The only public write path: new applications and upload slots, counted per IP on the server.
-// Limits live in take_onboarding_intake_slot (10 submissions, 60 uploads per IP per hour).
+// Limits live in take_onboarding_intake_slot (10 submissions, 120 uploads per IP per hour).
+// ponytail: 120 not 60 because a failed submit re-uploads every file; a retry must not lock out a rep.
 const headers = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -11,8 +12,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const TOO_MANY = 'Too many requests from this network in the last hour. Please try again later.';
 const BUCKETS = ['restaurant-images', 'restaurant-pdfs'];
 
-// Supabase's gateway puts the caller's address first (docs: securing-your-api).
-const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+// Cloudflare sets cf-connecting-ip itself; a caller can prepend to x-forwarded-for, so that is fallback only.
+const clientIp = (req: Request) =>
+  (req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0]).trim();
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers });

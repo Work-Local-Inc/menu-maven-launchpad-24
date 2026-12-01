@@ -1,4 +1,4 @@
--- Per-network limits for the public form: 10 applications and 60 uploads per IP per hour.
+-- Per-network limits for the public form: 10 applications and 120 uploads per IP per hour.
 -- Additive only: the current form keeps working until 20261201220100 closes the direct paths.
 CREATE TABLE onboarding_private.intake_limits (
   ip text NOT NULL,
@@ -20,7 +20,7 @@ BEGIN
     window_start = CASE WHEN intake_limits.window_start < now() - interval '1 hour' THEN now() ELSE intake_limits.window_start END,
     hits = CASE WHEN intake_limits.window_start < now() - interval '1 hour' THEN 1 ELSE intake_limits.hits + 1 END
   RETURNING hits INTO hit;
-  RETURN hit <= CASE p_kind WHEN 'submit' THEN 10 ELSE 60 END;
+  RETURN hit <= CASE p_kind WHEN 'submit' THEN 10 ELSE 120 END;
 END;
 $$;
 REVOKE ALL ON FUNCTION onboarding_private.take_intake_slot(text,text) FROM PUBLIC, anon, authenticated;

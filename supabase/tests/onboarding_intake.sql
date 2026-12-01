@@ -22,8 +22,8 @@ DO $$ DECLARE i int; r jsonb; BEGIN
   END LOOP;
   IF public.take_onboarding_intake_slot('192.0.2.1','submit') THEN RAISE EXCEPTION 'Submission limit did not trip at 11'; END IF;
   IF NOT public.take_onboarding_intake_slot('192.0.2.2','submit') THEN RAISE EXCEPTION 'Another network was blocked'; END IF;
-  FOR i IN 1..60 LOOP
-    IF NOT public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload % of 60 refused', i; END IF;
+  FOR i IN 1..120 LOOP
+    IF NOT public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload % of 120 refused', i; END IF;
   END LOOP;
   IF public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload limit did not trip at 61'; END IF;
   IF public.take_onboarding_intake_slot('192.0.2.1','other') THEN RAISE EXCEPTION 'Unknown kind accepted'; END IF;
@@ -37,4 +37,4 @@ DO $$ BEGIN
   IF NOT public.take_onboarding_intake_slot('192.0.2.1','submit') THEN RAISE EXCEPTION 'Window did not reset after an hour'; END IF;
 END $$;
 RESET ROLE;
-SELECT 'PASS: direct anonymous submit/upload closed, limits trip at 11 and 61, other networks unaffected, window resets, server submit passes' AS result;
+SELECT 'PASS: direct anonymous submit/upload closed, limits trip at 11 and 121, other networks unaffected, window resets, server submit passes' AS result;
