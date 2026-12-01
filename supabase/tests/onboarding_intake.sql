@@ -25,7 +25,7 @@ DO $$ DECLARE i int; r jsonb; BEGIN
   FOR i IN 1..120 LOOP
     IF NOT public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload % of 120 refused', i; END IF;
   END LOOP;
-  IF public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload limit did not trip at 61'; END IF;
+  IF public.take_onboarding_intake_slot('192.0.2.1','upload') THEN RAISE EXCEPTION 'Upload limit did not trip at 121'; END IF;
   IF public.take_onboarding_intake_slot('192.0.2.1','other') THEN RAISE EXCEPTION 'Unknown kind accepted'; END IF;
   r := public.submit_restaurant_application('{"restaurant_name":"ROLLED BACK QA"}','{}');
   IF r->>'id' IS NULL OR r->>'notification_token' IS NULL THEN RAISE EXCEPTION 'Server submit path failed'; END IF;
