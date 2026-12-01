@@ -789,6 +789,10 @@ export type Database = {
         Args: { p_fields?: Json; p_lists?: Json }
         Returns: Json
       }
+      take_onboarding_intake_slot: {
+        Args: { p_ip: string; p_kind: string }
+        Returns: boolean
+      }
       take_onboarding_login_slot: {
         Args: { p_email: string }
         Returns: boolean
