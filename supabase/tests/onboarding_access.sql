@@ -5,6 +5,24 @@ SELECT set_config('request.jwt.claim.sub','',true);
 CREATE TEMP TABLE intake_test (id uuid, token uuid, staff_id uuid);
 INSERT INTO intake_test(staff_id) SELECT id FROM auth.users WHERE lower(email)='brian@pureconcepts.com';
 GRANT ALL ON intake_test TO anon, authenticated, service_role;
+-- Submissions now arrive only through the onboarding-intake function (service role).
+SET LOCAL ROLE service_role;
+DO $$ DECLARE result jsonb; BEGIN
+  BEGIN
+    PERFORM public.submit_restaurant_application('{"id":"00000000-0000-0000-0000-000000000000"}','{}');
+    RAISE EXCEPTION 'Caller-selected id allowed';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  BEGIN
+    PERFORM public.submit_restaurant_application('{}','{"faqs":{}}');
+    RAISE EXCEPTION 'Malformed list allowed';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  result := public.submit_restaurant_application('{}','{}');
+  UPDATE intake_test SET id=(result->>'id')::uuid, token=(result->>'notification_token')::uuid;
+  IF (result->>'id') IS NULL OR (result->>'notification_token') IS NULL THEN RAISE EXCEPTION 'Blank form rejected'; END IF;
+  -- Optional rich lists also use the same atomic insert path.
+  PERFORM public.submit_restaurant_application('{"restaurant_name":"ROLLED BACK QA","email":""}',
+    '{"dishes":[{"name":"QA dish"}],"faqs":[{"question":"QA?","answer":"Yes"}],"menus":[{"category":"lunch","menu_name":"QA","menu_url":"https://example.invalid/menu.pdf"}]}');
+END $$;
 SET LOCAL ROLE anon;
 DO $$ DECLARE result jsonb; n bigint; BEGIN
   IF public.is_onboarding_staff() THEN RAISE EXCEPTION 'Anonymous staff access'; END IF;
@@ -33,24 +51,9 @@ DO $$ DECLARE result jsonb; n bigint; BEGIN
     RAISE EXCEPTION 'Anonymous view read allowed';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN
-    PERFORM public.submit_restaurant_application('{"id":"00000000-0000-0000-0000-000000000000"}','{}');
-    RAISE EXCEPTION 'Caller-selected id allowed';
-  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
-  BEGIN
-    PERFORM public.submit_restaurant_application('{}','{"faqs":{}}');
-    RAISE EXCEPTION 'Malformed list allowed';
-  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
-  result := public.submit_restaurant_application('{}','{}');
-  UPDATE intake_test SET id=(result->>'id')::uuid, token=(result->>'notification_token')::uuid;
-  IF (result->>'id') IS NULL OR (result->>'notification_token') IS NULL THEN RAISE EXCEPTION 'Blank form rejected'; END IF;
-  -- Optional rich lists also use the same atomic insert path.
-  PERFORM public.submit_restaurant_application('{"restaurant_name":"ROLLED BACK QA","email":""}',
-    '{"dishes":[{"name":"QA dish"}],"faqs":[{"question":"QA?","answer":"Yes"}],"menus":[{"category":"lunch","menu_name":"QA","menu_url":"https://example.invalid/menu.pdf"}]}');
-  BEGIN
     PERFORM public.claim_onboarding_notification(id,token) FROM intake_test;
     RAISE EXCEPTION 'Anonymous notification claim allowed';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-  INSERT INTO storage.objects(bucket_id,name) VALUES ('restaurant-images','qa/'||gen_random_uuid());
   SELECT count(*) INTO n FROM storage.objects WHERE bucket_id IN ('restaurant-images','restaurant-pdfs');
   IF n <> 0 THEN RAISE EXCEPTION 'Anonymous file listing allowed'; END IF;
 END $$;

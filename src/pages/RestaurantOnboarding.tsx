@@ -1,5 +1,5 @@
 import { useStaffAccess } from "@/components/StaffAccess";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProgressIndicator } from "@/components/ProgressIndicator";
@@ -25,7 +25,7 @@ import {
 import heroImage from "@/assets/hero-bg.jpg";
 const menuLogo = "https://i.imgur.com/AYyrnpP.png";
 import { supabase } from "@/integrations/supabase/client";
-import { useFileUpload } from "@/hooks/useFileUpload";
+import { invokeIntake, useFileUpload } from "@/hooks/useFileUpload";
 import { ImageFitContext, type ImageFit } from "@/lib/imageFit";
 
 export interface RestaurantData {
@@ -162,6 +162,7 @@ export default function RestaurantOnboarding() {
     counts: { label: string; n: number }[]; files: number;
   } | null>(null);
   const { toast } = useToast();
+  const honeypot = useRef<HTMLInputElement>(null);
   const { uploadImage, uploadLogo, uploadPDF, uploadMenuFile, uploading } = useFileUpload();
 
   const updateFormData = (section: keyof RestaurantData, data: any) => {
@@ -375,9 +376,8 @@ export default function RestaurantOnboarding() {
         ? await (supabase as any).rpc('save_restaurant_submission', {
             p_id: existingId || null, p_fields: fields, p_lists: listsToSave, p_source: 'onboarding',
           })
-        : await (supabase as any).rpc('submit_restaurant_application', {
-            p_fields: fields, p_lists: listsToSave,
-          });
+        : await invokeIntake({ action: 'submit', fields, lists: listsToSave, hp: honeypot.current?.value ?? '' })
+            .then((data) => ({ data, error: null }), (error) => ({ data: null, error }));
       if (saveError) throw saveError;
       const submission = isStaff ? { id: saved as string, notification_token: undefined } : saved as { id: string; notification_token: string };
 
@@ -419,7 +419,7 @@ export default function RestaurantOnboarding() {
       console.error('Submission error:', error);
       toast({
         title: "Submission failed",
-        description: "Please try again or contact support.",
+        description: /Too many/.test(String((error as Error)?.message)) ? (error as Error).message : "Please try again or contact support.",
         variant: "destructive"
       });
     } finally {
@@ -508,6 +508,9 @@ export default function RestaurantOnboarding() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Spam trap: hidden from people and screen readers; bots that fill it are rejected. */}
+      <input ref={honeypot} type="text" name="leave_this_blank" defaultValue="" tabIndex={-1} autoComplete="off" aria-hidden="true"
+        style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }} />
       {/* Hero Header */}
       <div 
         className="relative h-64 bg-cover bg-center gradient-hero"

@@ -2,6 +2,16 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import imageCompression from 'browser-image-compression';
 
+// Public writes go through the onboarding-intake function; its error text is shown to the visitor.
+export const invokeIntake = async (body: Record<string, unknown>) => {
+  const { data, error } = await supabase.functions.invoke('onboarding-intake', { body });
+  if (error) {
+    const message = await (error as any).context?.json?.().then((j: any) => j?.error).catch(() => null);
+    throw new Error(message || error.message);
+  }
+  return data;
+};
+
 export const useFileUpload = () => {
   const [uploading, setUploading] = useState(false);
 
@@ -49,14 +59,13 @@ export const useFileUpload = () => {
       // Optimize image before upload if it's an image file
       const optimizedFile = await optimizeImage(file, isLogo);
       
-      const fileExt = optimizedFile.name.split('.').pop();
+      const ext = optimizedFile.name.split('.').pop() || '';
       const folder = path?.split('/')[0] || 'uploads';
-      const fileName = `${folder}/${crypto.randomUUID()}.${fileExt}`;
-      
-      const { data, error } = await supabase.storage
-        .from(bucket)
-        .upload(fileName, optimizedFile);
-
+      // The server names the file and counts uploads per network.
+      const { path: fileName, token } = await invokeIntake({
+        action: 'sign-upload', bucket, folder, ext: /^[a-z0-9]{1,5}$/i.test(ext) ? ext : 'bin',
+      });
+      const { error } = await supabase.storage.from(bucket).uploadToSignedUrl(fileName, token, optimizedFile);
       if (error) throw error;
 
       const { data: { publicUrl } } = supabase.storage
