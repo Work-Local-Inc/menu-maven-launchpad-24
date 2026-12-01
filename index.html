@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The old Lovable publish is retired: send it to the canonical form, same path.
+      // ponytail: exact host only, so Lovable editor previews keep working.
+      if (location.hostname === "menu-maven-launchpad-24.lovable.app")
+        location.replace("https://onboarding.menu.ca" + location.pathname + location.search + location.hash);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Menu.ca - Your Restaurant Website</title>
     <meta name="description" content="Share what you have for your new restaurant website. Every field is optional." />
