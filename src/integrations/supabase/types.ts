@@ -28,6 +28,7 @@ export type Database = {
           processing_type: string
           success: boolean | null
         }
+        ComputedFields: never
         Insert: {
           ai_provider: string
           confidence_score?: number | null
@@ -73,6 +74,7 @@ export type Database = {
           run_date: string
           success: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -100,6 +102,7 @@ export type Database = {
           source: string | null
           subscribed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -151,6 +154,7 @@ export type Database = {
           updated_at: string | null
           usage_tips: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_confidence_score?: number | null
           brand: string
@@ -236,6 +240,7 @@ export type Database = {
           restaurant_submission_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -269,6 +274,7 @@ export type Database = {
           name: string
           restaurant_submission_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -315,6 +321,7 @@ export type Database = {
           question: string
           restaurant_submission_id: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           created_at?: string
@@ -360,6 +367,7 @@ export type Database = {
           restaurant_submission_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -393,6 +401,7 @@ export type Database = {
           image_url: string
           restaurant_submission_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -433,16 +442,17 @@ export type Database = {
           created_at: string
           id: string
           restaurant_submission_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           source: string
         }
+        ComputedFields: never
         Insert: {
           changed_fields?: string[]
           changed_lists?: string[]
           created_at?: string
           id?: string
           restaurant_submission_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           source?: string
         }
         Update: {
@@ -451,7 +461,7 @@ export type Database = {
           created_at?: string
           id?: string
           restaurant_submission_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           source?: string
         }
         Relationships: [
@@ -487,7 +497,7 @@ export type Database = {
           hero_image_url: string | null
           hours: string
           id: string
-          image_display: Json
+          image_display: NonNullable<Json>
           instagram: string | null
           logo_url: string | null
           menu_pdf_url: string | null
@@ -501,6 +511,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           about_image_url?: string | null
           address: string
@@ -516,7 +527,7 @@ export type Database = {
           hero_image_url?: string | null
           hours: string
           id?: string
-          image_display?: Json
+          image_display?: NonNullable<Json>
           instagram?: string | null
           logo_url?: string | null
           menu_pdf_url?: string | null
@@ -545,7 +556,7 @@ export type Database = {
           hero_image_url?: string | null
           hours?: string
           id?: string
-          image_display?: Json
+          image_display?: NonNullable<Json>
           instagram?: string | null
           logo_url?: string | null
           menu_pdf_url?: string | null
@@ -572,6 +583,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           anthropic_api_key?: string | null
           created_at?: string | null
@@ -602,10 +614,11 @@ export type Database = {
           is_active: boolean | null
           last_scraped_at: string | null
           name: string
-          scraping_config: Json
+          scraping_config: NonNullable<Json>
           scraping_frequency_hours: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           base_url: string
           created_at?: string | null
@@ -613,7 +626,7 @@ export type Database = {
           is_active?: boolean | null
           last_scraped_at?: string | null
           name: string
-          scraping_config?: Json
+          scraping_config?: NonNullable<Json>
           scraping_frequency_hours?: number | null
           updated_at?: string | null
         }
@@ -624,7 +637,7 @@ export type Database = {
           is_active?: boolean | null
           last_scraped_at?: string | null
           name?: string
-          scraping_config?: Json
+          scraping_config?: NonNullable<Json>
           scraping_frequency_hours?: number | null
           updated_at?: string | null
         }
@@ -638,6 +651,7 @@ export type Database = {
           property_id: string
           website_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -663,6 +677,7 @@ export type Database = {
           offer_id: string | null
           user_ip: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string | null
@@ -708,6 +723,7 @@ export type Database = {
           story: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string | null
@@ -750,7 +766,7 @@ export type Database = {
       }
       generate_slug: { Args: { input_text: string }; Returns: string }
       get_automation_logs: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           error_message: string
@@ -760,7 +776,10 @@ export type Database = {
           success: boolean
         }[]
       }
-      is_onboarding_staff: { Args: never; Returns: boolean }
+      is_onboarding_staff: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       restaurant_submission_bundle: { Args: { p_id: string }; Returns: Json }
       save_restaurant_submission: {
         Args: { p_fields: Json; p_id: string; p_lists: Json; p_source?: string }
@@ -769,6 +788,10 @@ export type Database = {
       submit_restaurant_application: {
         Args: { p_fields?: Json; p_lists?: Json }
         Returns: Json
+      }
+      take_onboarding_intake_slot: {
+        Args: { p_ip: string; p_kind: string }
+        Returns: boolean
       }
       take_onboarding_login_slot: {
         Args: { p_email: string }
