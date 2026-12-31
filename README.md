@@ -2,9 +2,9 @@
 
 Public optional intake for restaurant websites, with a private staff dashboard.
 
-- Canonical deployment: https://onboarding.menu.ca (Netlify site menu-onboarding).
+- Public form: https://onboarding.menuconnect.ca (Menu Connect). Since 2026-12-30 / and /onboarding on https://onboarding.menu.ca (Netlify site menu-onboarding) redirect there; only the staff pages stay here.
 - Original Netlify hostname: https://menu-onboarding.netlify.app.
-- Client form: /onboarding. Every field is optional; existing websites/social links and menu files are useful starting material.
+- Old client form (redirected, public/_redirects): /onboarding. Every field is optional; existing websites/social links and menu files are useful starting material.
 - Staff dashboard: /admin. Only brian@pureconcepts.com is approved. Use its emailed code; no public signup is needed for intake.
 - Lovable project: https://lovable.dev/projects/5435f92b-60b8-4414-8da8-eb6db3e48176
 - Supabase project wuufuewpbgciitslfvbl is shared with unrelated applications. Limit changes to onboarding resources.

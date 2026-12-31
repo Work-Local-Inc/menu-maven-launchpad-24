@@ -1,1 +1,5 @@
+# The public form moved to Menu Connect on 2026-12-30. Staff pages (/admin) stay here.
+# To undo: delete the two 302 lines.
+/ https://onboarding.menuconnect.ca/ 302!
+/onboarding https://onboarding.menuconnect.ca/ 302!
 /* /index.html 200
